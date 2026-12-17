@@ -48,24 +48,24 @@ class _HomeBody extends StatelessWidget {
         padding: const EdgeInsets.all(12),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Row(children: [
-            Expanded(
-              child: TextField(
-                onChanged: c.search,
-                decoration: InputDecoration(
-                  hintText: 'search by name or phone',
-                  prefixIcon: const Icon(Icons.search),
-                  isDense: true,
-                  border: OutlineInputBorder(borderRadius: BorderRadius.circular(30)),
+                Expanded(
+                  child: TextField(
+                    onChanged: c.search,
+                    decoration: InputDecoration(
+                      hintText: 'search by name or phone',
+                      prefixIcon: const Icon(Icons.search),
+                      isDense: true,
+                      border: OutlineInputBorder(borderRadius: BorderRadius.circular(30)),
+                    ),
+                  ),
                 ),
-              ),
-            ),
-            const SizedBox(width: 8),
-            IconButton.filled(
-              tooltip: 'Sort',
-              style: IconButton.styleFrom(backgroundColor: Colors.black),
-              icon: const Icon(Icons.filter_list, color: Colors.white),
-              onPressed: () => showSortSheet(context, c),
-            ),
+                const SizedBox(width: 8),
+                IconButton.filled(
+                  tooltip: 'Sort',
+                  style: IconButton.styleFrom(backgroundColor: Colors.black),
+                  icon: const Icon(Icons.filter_list, color: Colors.white),
+                  onPressed: () => showSortSheet(context, c),
+                ),
           ]),
           const SizedBox(height: 12),
           const Text('Users Lists', style: TextStyle(fontWeight: FontWeight.w600)),
@@ -116,8 +116,12 @@ class _HomeBody extends StatelessWidget {
                 contentPadding: const EdgeInsets.all(8),
                 leading: CircleAvatar(
                   radius: 28,
-                  backgroundImage: u.image == null ? null : MemoryImage(u.image!),
-                  child: u.image == null ? const Icon(Icons.person) : null,
+                  backgroundImage: u.imageAsset != null
+                      ? AssetImage(u.imageAsset!)
+                      : u.image == null ? null : MemoryImage(u.image!),
+                  child: u.imageAsset == null && u.image == null
+                      ? const Icon(Icons.person)
+                      : null,
                 ),
                 title: Text(u.name, style: const TextStyle(fontWeight: FontWeight.w600)),
                 subtitle: Text('Age: ${u.age}\n${u.phone}'),

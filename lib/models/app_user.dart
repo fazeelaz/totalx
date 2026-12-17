@@ -7,14 +7,21 @@ class AppUser {
   final String name, phone;
   final int age;
   final Uint8List? image;
+  final String? imageAsset;
 
-  const AppUser({required this.name, required this.phone, required this.age, this.image});
+  const AppUser(
+      {required this.name,
+      required this.phone,
+      required this.age,
+      this.image,
+      this.imageAsset});
 
   factory AppUser.fromMap(Map<String, dynamic> m) => AppUser(
         name: m['name'] ?? '',
         phone: m['phone'] ?? '',
         age: m['age'] ?? 0,
         image: m['image'] == null ? null : base64Decode(m['image']),
+        imageAsset: m['imageAsset'] as String?,
       );
 
   Map<String, dynamic> toMap() => {
@@ -22,6 +29,7 @@ class AppUser {
         'phone': phone,
         'age': age,
         'image': image == null ? null : base64Encode(image!),
+        'imageAsset': imageAsset,
         'isOlder': age >= olderFrom,
         'searchKeys': _searchKeys(),
       };

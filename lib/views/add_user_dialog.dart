@@ -33,11 +33,11 @@ class _AddUserDialogState extends State<AddUserDialog> {
       context: context,
       builder: (sheet) => SafeArea(
         child: Column(mainAxisSize: MainAxisSize.min, children: [
-          for (final s in ImageSource.values)
-            ListTile(
-              title: Text(s == ImageSource.camera ? 'Camera' : 'Gallery'),
-              onTap: () => Navigator.pop(sheet, s),
-            ),
+            for (final s in ImageSource.values)
+              ListTile(
+                title: Text(s == ImageSource.camera ? 'Camera' : 'Gallery'),
+                onTap: () => Navigator.pop(sheet, s),
+              ),
         ]),
       ),
     );
@@ -90,19 +90,20 @@ class _AddUserDialogState extends State<AddUserDialog> {
             width: 320,
             child: SingleChildScrollView(
               child: Column(mainAxisSize: MainAxisSize.min, children: [
-                GestureDetector(
-                  onTap: _pick,
-                  child: CircleAvatar(
-                    radius: 40,
-                    backgroundImage: _image == null ? null : MemoryImage(_image!),
-                    child: _image == null ? const Icon(Icons.add_a_photo) : null,
-                  ),
+              GestureDetector(
+                onTap: _pick,
+                child: CircleAvatar(
+                  radius: 40,
+                  backgroundImage: _image == null
+                      ? const AssetImage('assets/images/users/add_user_avatar.png')
+                      : MemoryImage(_image!),
                 ),
+              ),
                 _field(_name, 'Name', (v) => v.isEmpty || v.length > 50 ? 'Enter a name (max 50)' : null),
                 _field(_phone, 'Phone Number',
                     (v) => v.length != 10 ? 'Enter 10 digits' : null, number: true),
                 _field(_age, 'Age', (v) {
-                  final age = int.tryParse(v);
+                final age = int.tryParse(v);
                   return age == null || age < 1 || age > 120 ? 'Enter a valid age' : null;
                 }, number: true),
               ]),
