@@ -7,140 +7,12 @@ import '../controllers/auth_controller.dart';
 class LoginView extends StatelessWidget {
   const LoginView({super.key});
 
-  Future<void> _showAccountChooser(
-    BuildContext context,
-    AuthController auth,
-  ) async {
+  Future<void> _signIn(BuildContext context, AuthController auth) async {
     final messenger = ScaffoldMessenger.of(context);
-
-    await showDialog<void>(
-      context: context,
-      barrierColor: const Color(0xCC000000),
-      builder: (dialogContext) => Dialog(
-        insetPadding: const EdgeInsets.symmetric(horizontal: 24, vertical: 40),
-        backgroundColor: const Color(0xFF1782FF),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-        clipBehavior: Clip.antiAlias,
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 420),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Container(
-                width: double.infinity,
-                padding: const EdgeInsets.fromLTRB(20, 18, 20, 16),
-                color: const Color(0xFF1782FF),
-              ),
-              Container(
-                margin: const EdgeInsets.symmetric(horizontal: 10),
-                child: Material(
-                  color: Colors.white,
-                  borderRadius: const BorderRadius.only(
-                    topLeft: Radius.circular(24),
-                    topRight: Radius.circular(24),
-                    bottomLeft: Radius.circular(24),
-                    bottomRight: Radius.circular(24),
-                  ),
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      const SizedBox(height: 18),
-                      const Text(
-                        'Choose An Account',
-                        style: TextStyle(
-                          fontSize: 22,
-                          fontWeight: FontWeight.w500,
-                        ),
-                      ),
-                      const SizedBox(height: 14),
-                      Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 24),
-                        child: ListTile(
-                          contentPadding: const EdgeInsets.symmetric(
-                            horizontal: 8,
-                            vertical: 8,
-                          ),
-                          leading: const CircleAvatar(
-                            radius: 26,
-                            backgroundColor: Color(0xFFE8F1FB),
-                            child: Icon(
-                              Icons.person_outline,
-                              color: Color(0xFF1782FF),
-                              size: 30,
-                            ),
-                          ),
-                          title: const Text(
-                            'Continue with Google',
-                            style: TextStyle(
-                              fontSize: 16,
-                              fontWeight: FontWeight.w500,
-                            ),
-                          ),
-                          subtitle: const Text(
-                            'Choose an account to continue',
-                            style: TextStyle(color: Colors.grey),
-                          ),
-                          onTap: () async {
-                            Navigator.of(dialogContext).pop();
-                            final error = await auth.signIn();
-                            if (error != null) {
-                              messenger.showSnackBar(
-                                SnackBar(content: Text(error)),
-                              );
-                            }
-                          },
-                        ),
-                      ),
-                      const Divider(height: 1, indent: 24, endIndent: 24),
-                      Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 24),
-                        child: ListTile(
-                          contentPadding: const EdgeInsets.symmetric(
-                            horizontal: 8,
-                            vertical: 8,
-                          ),
-                          leading: const Icon(
-                            Icons.person_add_alt_1_outlined,
-                            size: 32,
-                          ),
-                          title: const Text(
-                            'Add Another Account',
-                            style: TextStyle(fontSize: 16),
-                          ),
-                          onTap: () async {
-                            Navigator.of(dialogContext).pop();
-                            final error = await auth.signIn();
-                            if (error != null) {
-                              messenger.showSnackBar(
-                                SnackBar(content: Text(error)),
-                              );
-                            }
-                          },
-                        ),
-                      ),
-                      const SizedBox(height: 12),
-                      const Padding(
-                        padding: EdgeInsets.fromLTRB(24, 8, 24, 24),
-                        child: Text(
-                          'Sign in securely with your Google account.',
-                          textAlign: TextAlign.center,
-                          style: TextStyle(
-                            color: Color(0xFF626262),
-                            fontSize: 13,
-                            height: 1.5,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-              const SizedBox(height: 10),
-            ],
-          ),
-        ),
-      ),
-    );
+    final error = await auth.signIn();
+    if (error != null) {
+      messenger.showSnackBar(SnackBar(content: Text(error)));
+    }
   }
 
   @override
@@ -187,9 +59,7 @@ class LoginView extends StatelessWidget {
                     ),
                     padding: EdgeInsets.zero,
                   ),
-                  onPressed: auth.loading
-                      ? null
-                      : () => _showAccountChooser(context, auth),
+                  onPressed: auth.loading ? null : () => _signIn(context, auth),
                   child: auth.loading
                       ? const SizedBox(
                           height: 24,
