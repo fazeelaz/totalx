@@ -6,6 +6,7 @@ class AppUser {
 
   final String name, phone;
   final int age;
+  final String? documentId;
   final Uint8List? image;
   final String? imageAsset;
 
@@ -13,6 +14,7 @@ class AppUser {
       {required this.name,
       required this.phone,
       required this.age,
+      this.documentId,
       this.image,
       this.imageAsset});
 
@@ -20,6 +22,7 @@ class AppUser {
         name: m['name'] ?? '',
         phone: m['phone'] ?? '',
         age: m['age'] ?? 0,
+        documentId: m['documentId'] as String?,
         image: m['image'] == null ? null : base64Decode(m['image']),
         imageAsset: m['imageAsset'] as String?,
       );

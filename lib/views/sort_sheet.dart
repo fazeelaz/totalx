@@ -2,7 +2,11 @@ import 'package:flutter/material.dart';
 import '../controllers/user_controller.dart';
 import '../services/user_service.dart';
 
-void showSortSheet(BuildContext context, UserController c) {
+void showSortSheet(
+  BuildContext context,
+  UserController c, {
+  required VoidCallback onSortChanged,
+}) {
   const labels = {
     AgeFilter.all: 'All',
     AgeFilter.older: 'Age: Older (60 and above)',
@@ -20,6 +24,7 @@ void showSortSheet(BuildContext context, UserController c) {
                 color: const Color(0xFF1782FF)),
             title: Text(e.value),
             onTap: () {
+              if (c.filter != e.key) onSortChanged();
               c.setFilter(e.key);
               Navigator.pop(sheet);
             },

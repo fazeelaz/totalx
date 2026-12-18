@@ -25,6 +25,7 @@ class UserController extends ChangeNotifier {
   }
 
   Future<void> refresh() {
+    if (_disposed) return Future<void>.value();
     _request++;
     users.clear();
     _last = null;
@@ -34,7 +35,7 @@ class UserController extends ChangeNotifier {
   }
 
   Future<void> loadMore() async {
-    if (loading || !hasMore) return;
+    if (_disposed || loading || !hasMore) return;
     final request = _request;
     loading = true;
     error = null;
@@ -56,14 +57,25 @@ class UserController extends ChangeNotifier {
   }
 
   void search(String text) {
+    if (_disposed) return;
     _debounce?.cancel();
     _debounce = Timer(const Duration(milliseconds: 400), () {
+      if (_disposed) return;
       _search = text.trim().toLowerCase();
       refresh();
     });
   }
 
+  bool clearSearch() {
+    _debounce?.cancel();
+    _debounce = null;
+    final hadSearch = _search.isNotEmpty;
+    _search = '';
+    return hadSearch;
+  }
+
   void setFilter(AgeFilter value) {
+    if (_disposed) return;
     filter = value;
     refresh();
   }
@@ -72,9 +84,20 @@ class UserController extends ChangeNotifier {
     await _service.add(_uid, user);
   }
 
+  Future<void> deleteUser(AppUser user) async {
+    final documentId = user.documentId;
+    if (documentId == null) {
+      throw StateError('Cannot delete a user without a Firestore document ID.');
+    }
+
+    await _service.delete(_uid, documentId);
+    if (!_disposed) await refresh();
+  }
+
   @override
   void dispose() {
     _disposed = true;
+    _request++;
     _debounce?.cancel();
     super.dispose();
   }
