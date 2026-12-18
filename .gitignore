@@ -62,3 +62,16 @@ service-account*.json
 
 # Firebase debug logs
 firebase-debug.log
+
+# Private key and certificate bundles
+*.pem
+*.key
+*.p12
+*.pfx
+
+# Firebase Admin SDK/service-account key filenames
+serviceAccount*.json
+*firebase-adminsdk*.json
+
+# Local DevTools settings
+devtools_options.yaml
