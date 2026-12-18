@@ -36,19 +36,26 @@ class _AddUserDialogState extends State<AddUserDialog> {
     final source = await showModalBottomSheet<ImageSource>(
       context: context,
       builder: (sheet) => SafeArea(
-        child: Column(mainAxisSize: MainAxisSize.min, children: [
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
             for (final s in ImageSource.values)
               ListTile(
                 title: Text(s == ImageSource.camera ? 'Camera' : 'Gallery'),
                 onTap: () => Navigator.pop(sheet, s),
               ),
-        ]),
+          ],
+        ),
       ),
     );
     if (source == null) return;
     // Small thumbnail, so it fits comfortably inside a Firestore document.
-    final file = await ImagePicker()
-        .pickImage(source: source, maxWidth: 300, maxHeight: 300, imageQuality: 60);
+    final file = await ImagePicker().pickImage(
+      source: source,
+      maxWidth: 300,
+      maxHeight: 300,
+      imageQuality: 60,
+    );
     final bytes = await file?.readAsBytes();
     if (bytes != null && mounted) setState(() => _image = bytes);
   }
@@ -101,54 +108,198 @@ class _AddUserDialogState extends State<AddUserDialog> {
     ).showSnackBar(SnackBar(content: Text(message)));
   }
 
-  Widget _field(TextEditingController c, String label, String? Function(String) check,
-          {bool number = false}) =>
-      Padding(
-        padding: const EdgeInsets.only(top: 12),
-        child: TextFormField(
-          controller: c,
-          keyboardType: number ? TextInputType.number : TextInputType.name,
-          inputFormatters: number ? [FilteringTextInputFormatter.digitsOnly] : null,
-          decoration: InputDecoration(labelText: label, border: const OutlineInputBorder()),
-          validator: (v) => check(v!.trim()),
+  Widget _field(
+    TextEditingController controller,
+    String label,
+    String? Function(String) validate, {
+    bool number = false,
+    int? maxDigits,
+  }) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          label,
+          style: const TextStyle(fontSize: 12, color: Color(0xFF8A8A8A)),
         ),
-      );
+        const SizedBox(height: 7),
+        TextFormField(
+          controller: controller,
+          keyboardType: number ? TextInputType.number : TextInputType.name,
+          inputFormatters: [
+            if (number) FilteringTextInputFormatter.digitsOnly,
+            if (maxDigits != null) LengthLimitingTextInputFormatter(maxDigits),
+          ],
+          style: const TextStyle(fontSize: 14, color: Color(0xFF333333)),
+          decoration: InputDecoration(
+            isDense: true,
+            contentPadding: const EdgeInsets.symmetric(
+              horizontal: 14,
+              vertical: 14,
+            ),
+            border: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(9),
+              borderSide: const BorderSide(color: Color(0xFFD8D8D8)),
+            ),
+            enabledBorder: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(9),
+              borderSide: const BorderSide(color: Color(0xFFD8D8D8)),
+            ),
+            focusedBorder: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(9),
+              borderSide: const BorderSide(color: Color(0xFF1782FF)),
+            ),
+          ),
+          validator: (value) => validate((value ?? '').trim()),
+        ),
+      ],
+    );
+  }
 
   @override
-  Widget build(BuildContext context) => AlertDialog(
-        title: const Text('Add A New User', style: TextStyle(fontSize: 16)),
-        content: Form(
+  Widget build(BuildContext context) {
+    return Dialog(
+      backgroundColor: Colors.white,
+      insetPadding: const EdgeInsets.symmetric(horizontal: 24, vertical: 24),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+      child: SizedBox(
+        width: 368,
+        child: Form(
           key: _form,
-          child: SizedBox(
-            width: 320,
-            child: SingleChildScrollView(
-              child: Column(mainAxisSize: MainAxisSize.min, children: [
-              GestureDetector(
-                onTap: _pick,
-                child: CircleAvatar(
-                  radius: 40,
-                  backgroundImage: _image == null
-                      ? const AssetImage('assets/images/users/add_user_avatar.png')
-                      : MemoryImage(_image!),
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.fromLTRB(10, 18, 10, 20),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Text(
+                  'Add A New User',
+                  style: TextStyle(
+                    fontSize: 14,
+                    fontWeight: FontWeight.w600,
+                    color: Colors.black,
+                  ),
                 ),
-              ),
-                _field(_name, 'Name', (v) => v.isEmpty || v.length > 50 ? 'Enter a name (max 50)' : null),
-                _field(_phone, 'Phone Number',
-                    (v) => v.length != 10 ? 'Enter 10 digits' : null, number: true),
-                _field(_age, 'Age', (v) {
-                final age = int.tryParse(v);
-                  return age == null || age < 1 || age > 120 ? 'Enter a valid age' : null;
+                const SizedBox(height: 16),
+                Center(
+                  child: Semantics(
+                    label: 'Choose profile photo',
+                    button: true,
+                    child: GestureDetector(
+                      onTap: _pick,
+                      child: SizedBox(
+                        width: 88,
+                        height: 88,
+                        child: Stack(
+                          alignment: Alignment.center,
+                          children: [
+                            CircleAvatar(
+                              radius: 40,
+                              backgroundImage: _image == null
+                                  ? const AssetImage(
+                                      'assets/images/users/add_user_avatar.png',
+                                    )
+                                  : MemoryImage(_image!),
+                            ),
+                            Positioned(
+                              bottom: 1,
+                              child: Container(
+                                width: 24,
+                                height: 24,
+                                decoration: const BoxDecoration(
+                                  color: Color(0xFF214A8A),
+                                  shape: BoxShape.circle,
+                                ),
+                                child: const Icon(
+                                  Icons.camera_alt,
+                                  color: Colors.white,
+                                  size: 14,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 14),
+                _field(
+                  _name,
+                  'Name',
+                  (value) => value.isEmpty || value.length > 50
+                      ? 'Enter a name (max 50)'
+                      : null,
+                ),
+                const SizedBox(height: 12),
+                _field(
+                  _phone,
+                  'Phone Number',
+                  (value) => RegExp(r'^\d{10}$').hasMatch(value)
+                      ? null
+                      : 'Enter a valid 10-digit phone number',
+                  number: true,
+                  maxDigits: 10,
+                ),
+                const SizedBox(height: 12),
+                _field(_age, 'Age', (value) {
+                  final age = int.tryParse(value);
+                  return age == null || age < 1 || age > 120
+                      ? 'Enter a valid age'
+                      : null;
                 }, number: true),
-              ]),
+                const SizedBox(height: 18),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.end,
+                  children: [
+                    SizedBox(
+                      width: 103,
+                      height: 34,
+                      child: TextButton(
+                        style: TextButton.styleFrom(
+                          backgroundColor: const Color(0xFFE5E5E5),
+                          foregroundColor: const Color(0xFF777777),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(8),
+                          ),
+                          padding: EdgeInsets.zero,
+                        ),
+                        onPressed: _saving
+                            ? null
+                            : () => Navigator.pop(context),
+                        child: const Text(
+                          'Cancel',
+                          style: TextStyle(fontSize: 13),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    SizedBox(
+                      width: 103,
+                      height: 34,
+                      child: FilledButton(
+                        style: FilledButton.styleFrom(
+                          backgroundColor: const Color(0xFF1782FF),
+                          foregroundColor: Colors.white,
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(8),
+                          ),
+                          padding: EdgeInsets.zero,
+                        ),
+                        onPressed: _saving ? null : _save,
+                        child: Text(
+                          _saving ? 'Saving…' : 'Save',
+                          style: const TextStyle(fontSize: 13),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ],
             ),
           ),
         ),
-        actions: [
-          TextButton(
-              onPressed: _saving ? null : () => Navigator.pop(context),
-              child: const Text('Cancel')),
-          FilledButton(
-              onPressed: _saving ? null : _save, child: Text(_saving ? 'Saving…' : 'Save')),
-        ],
-      );
+      ),
+    );
+  }
 }
