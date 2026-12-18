@@ -20,4 +20,11 @@ void main() {
 
     expect(AppUser.fromMap(user.toMap()).imageAsset, user.imageAsset);
   });
+
+  test('creates case-insensitive name and phone prefixes for searching', () {
+    const user = AppUser(name: 'Sam Rivera', phone: '5550100', age: 34);
+    final searchKeys = user.toMap()['searchKeys'] as List<String>;
+
+    expect(searchKeys, containsAll(['s', 'sam', 'r', 'rive', '555', '5550100']));
+  });
 }
