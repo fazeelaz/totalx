@@ -1,4 +1,8 @@
+import 'dart:async';
+
+import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:image_picker/image_picker.dart';
 import '../controllers/user_controller.dart';
@@ -52,20 +56,49 @@ class _AddUserDialogState extends State<AddUserDialog> {
   Future<void> _save() async {
     if (!_form.currentState!.validate()) return;
     setState(() => _saving = true);
+    final controller = widget.controller;
+    var saved = false;
     try {
-      await widget.controller.addUser(AppUser(
-        name: _name.text.trim(),
-        phone: _phone.text,
-        age: int.parse(_age.text),
-        image: _image,
-      ));
+      await controller.addUser(
+        AppUser(
+          name: _name.text.trim(),
+          phone: _phone.text,
+          age: int.parse(_age.text),
+          image: _image,
+        ),
+      );
+      saved = true;
       if (mounted) Navigator.pop(context);
-    } catch (e) {
-      if (!mounted) return;
-      setState(() => _saving = false);
-      ScaffoldMessenger.of(context)
-          .showSnackBar(const SnackBar(content: Text('Could not save the user.')));
+      unawaited(controller.refresh());
+    } on TimeoutException catch (error) {
+      debugPrint('Add user timed out: $error');
+      _showSaveError(
+        'No connection. Check your internet connection and try again.',
+      );
+    } on FirebaseException catch (error) {
+      debugPrint('Add user failed (${error.code}): $error');
+      final message = switch (error.code) {
+        'permission-denied' => 'Permission denied. Check Firestore access.',
+        'unavailable' || 'deadline-exceeded' =>
+          'No connection. Check your internet connection and try again.',
+        'failed-precondition' =>
+          'Firestore setup failed. Check the Firebase Console.',
+        _ => 'Could not save the user. Please try again.',
+      };
+      _showSaveError(message);
+    } catch (error) {
+      debugPrint('Add user failed: $error');
+      _showSaveError('Could not save the user. Please try again.');
+    } finally {
+      if (mounted && !saved) setState(() => _saving = false);
     }
+  }
+
+  void _showSaveError(String message) {
+    if (!mounted) return;
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(SnackBar(content: Text(message)));
   }
 
   Widget _field(TextEditingController c, String label, String? Function(String) check,

@@ -70,7 +70,6 @@ class UserController extends ChangeNotifier {
 
   Future<void> addUser(AppUser user) async {
     await _service.add(_uid, user);
-    if (!_disposed) await refresh();
   }
 
   @override

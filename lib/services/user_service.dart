@@ -136,6 +136,9 @@ class UserService {
     ),
   };
 
-  Future<void> add(String uid, AppUser user) =>
-      _ref(uid).add({...user.toMap(), 'createdAt': Timestamp.now()});
+  Future<void> add(String uid, AppUser user) async {
+    await _ref(uid)
+        .add({...user.toMap(), 'createdAt': Timestamp.now()})
+        .timeout(const Duration(seconds: 15));
+  }
 }
